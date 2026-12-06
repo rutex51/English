@@ -566,8 +566,9 @@ body.walking .app{padding-bottom:80px}
 const DAY=864e5, INT=[0,0,1,3,7,16], LS='wdj-progress-v1';
 /* ---------- app version: add a line at the top of CHANGES with every update (newest first).
    Version number = 1.(number of entries − 1). BUILD is filled in by tools/build.py. ---------- */
-const BUILD='1304e477c57b';
+const BUILD='82186ed300a5';
 const CHANGES=[
+ ['2026-12-06','Lekcja podstawowa „Who? What? How? Where?” (poziom 0, dostępna od początku): zadawanie pytań i odpowiadanie na nie, także o jedzeniu z lekcji Unit 1.'],
  ['2026-11-08','Lekcja podstawowa „Where does food come from?” (poziom 0, dostępna od początku): pytania z testu Unit 1 Review i słownictwo z rozdziału. Nowe zadania: wybór dwóch odpowiedzi, dwa wybory w zdaniu, układanie kolejności i „co myślisz?”.'],
  ['2026-10-18','Kruszce zależą od paska poziomu: co 20% paska o 1 kruszec mniej (najpierw najcenniejszy).'],
  ['2026-10-18','Misje z poziomu 1 dają mniejsze nagrody niż wyższe poziomy.'],
@@ -637,7 +638,7 @@ const CRE={
    pal:{o:'#1E2230',k:'#2B3245',w:'#FFFFFF',e:'#1A1A1A',y:'#F2A93B',r:'#D9473A'}},
  raccoon:{name:'Szop Szymek',rows:['oo........oo','ogo......ogo','oggooooooggo','oggggggggggo','ogmmmggmmmgo','ommwkmmkwmmo','ommmmwwmmmmo','oggwwwwwwggo','oggwwnnwwggo','.oggwwwwggo.','..ooggggoo..','....oooo....'],
    pal:{o:'#2E2A24',g:'#9AA0A8',m:'#3A3D45',w:'#F1EEE8',k:'#111111',n:'#222222'}}};
-const LV_CRE={1:'owl',2:'hedgehog',3:'mole',4:'robot',5:'penguin',6:'raccoon',7:'mole',8:'robot',9:'mole'};
+const LV_CRE={1:'owl',2:'hedgehog',3:'mole',4:'robot',5:'penguin',6:'raccoon',7:'mole',8:'robot',9:'mole',10:'owl'};
 function cre(l,cls){const k=CRE[LV_CRE[l]||'owl'];return pix(k.rows,k.pal,'cre'+(cls?' '+cls:''));}
 const creName=(l)=>CRE[LV_CRE[l]||'owl'].name;
 
@@ -852,6 +853,7 @@ const MEDALS=[
  {id:'p7',name:'Poziom 7 opanowany',desc:'played · went: 60% zdań w pudełku 3 lub wyżej.',tier:'s',rib:RIB.lev,test:()=>lvDone(7)},
  {id:'p8',name:'Mistrz czasów',desc:'Poziom 8 (will play): 60% zdań w pudełku 3 lub wyżej.',tier:'g',rib:RIB.lev,test:()=>lvDone(8)},
  {id:'p9',name:'Znawca jedzenia',desc:'Poziom 0 (Where does food come from?): 60% zadań w pudełku 3 lub wyżej.',tier:'b',rib:RIB.lev,test:()=>lvDone(9)},
+ {id:'p10',name:'Mistrz pytań',desc:'Poziom 0 (Who? What? How? Where?): 60% zadań w pudełku 3 lub wyżej.',tier:'b',rib:RIB.lev,test:()=>lvDone(10)},
  {id:'a10',name:'Zbieracz',desc:'10 stworków w albumie.',tier:'b',rib:RIB.alb,test:()=>albumCount()>=10},
  {id:'a25',name:'Łowca stworków',desc:'25 stworków w albumie.',tier:'s',rib:RIB.alb,test:()=>albumCount()>=25},
  {id:'a50',name:'Pełny album',desc:'Wszystkie 50 stworków.',tier:'g',rib:RIB.alb,test:()=>albumCount()>=50},
@@ -865,7 +867,7 @@ function lvDone(l){const p=lvStats(l);return p.total>0&&p.mastered/p.total>=0.6;
 function checkMedals(){const out=[];for(const md of MEDALS){if(st.medals[md.id])continue;let ok=false;try{ok=md.test();}catch(e){}if(ok){st.medals[md.id]=Date.now();out.push(md);}}return out;}
 /* milestones: each one unlocks one new clip (12 mission counts + 8 mastered levels = 20 clips) */
 const MILE_N=[1,5,10,15,20,30,40,50,60,75,90,100];
-const MILES=MILE_N.map(n=>({id:'s'+n,n,name:n===1?'Pierwsza misja':n+' misji'})).concat([1,2,3,4,5,6,7,8,9].map(l=>({id:'p'+l,l,name:'Poziom '+(l===9?0:l)+' opanowany'})));
+const MILES=MILE_N.map(n=>({id:'s'+n,n,name:n===1?'Pierwsza misja':n+' misji'})).concat([1,2,3,4,5,6,7,8,9,10].map(l=>({id:'p'+l,l,name:'Poziom '+(l>=9?0:l)+' opanowany'})));
 function checkMiles(){const out=[];for(const m of MILES){if(st.mile[m.id])continue;let ok=false;try{ok=m.n?(st.stats.sessions||0)>=m.n:lvDone(m.l);}catch(e){}if(ok){st.mile[m.id]=Date.now();out.push(m);}}return out;}
 function unlockNextClip(){for(let i=0;i<CLIPS.length;i++)if(!st.clips[i]){st.clips[i]=Date.now();return i;}return -1;}
 function pickRepeatClip(){const have=Object.keys(st.clips).map(Number).filter(i=>i>=0&&i<CLIPS.length);if(!have.length)return -1;
@@ -1663,6 +1665,59 @@ const BANK={
  SP('rs5','I eat _ for breakfast.',['porridge','poridge','porridże'],'porridge','usual','Na śniadanie jem owsiankę.','Dwa razy r, a na końcu -dge.','porridge = owsianka.'),
  SP('rs6','A _ can travel on the sea for 100 days.',['coconut','cokonut','coconat'],'coconut','usual','Kokos może płynąć po morzu przez 100 dni.','Dwa razy co-, potem -nut (orzech).','coconut = kokos.'),
  SP('rs7','An _ is sweet.',['orange','orenge','oranże'],'orange','usual','Pomarańcza jest słodka.','Zaczyna się od or-, kończy na -ange.','orange = pomarańcza.')
+],
+10:[
+ MT('qm1',[['Who?','Kto?'],['What?','Co?'],['How?','Jak?'],['Where?','Gdzie?']],'now','Połącz słowo pytające z tłumaczeniem.','To cztery najważniejsze słówka pytające.','Who = kto · What = co · How = jak · Where = gdzie.',{enOnly:true}),
+ P('qp1','_ is your teacher? – Mrs Green.',['Who','What','Where'],'Who','now','Kto jest twoim nauczycielem? – Pani Green.','Odpowiedź to osoba.','osoba → Who (kto).'),
+ P('qp5','_ is this? – It is a banana.',['What','Who','How'],'What','now','Co to jest? – To jest banan.','Odpowiedź to rzecz.','rzecz → What (co).'),
+ P('qp4','_ is the cat? – It is under the table.',['Where','What','Who'],'Where','now','Gdzie jest kot? – Jest pod stołem.','Odpowiedź to miejsce.','miejsce → Where (gdzie).'),
+ P('qp3','_ are you? – I am fine, thank you.',['How','Who','Where'],'How','now','Jak się masz? – Dobrze, dziękuję.','Pytamy, jak ktoś się czuje.','How are you? = Jak się masz?'),
+ MT('qm2',[['Who is she?','My sister.'],['What is it?','A ball.'],['How are you?','I am fine.'],['Where is Tom?','At school.']],'now','Połącz pytanie z odpowiedzią.','Who – osoba, What – rzecz, How – jak się czujesz, Where – miejsce.','Who → my sister · What → a ball · How → fine · Where → at school.'),
+ B('qb4','Who is your teacher ?','are','now','Kto jest twoim nauczycielem?','Zacznij od „Who”. Na końcu znak zapytania.','Who is your teacher?'),
+ P('qp2','_ is your name? – My name is {name}.',['What','Who','How'],'What','now','Jak masz na imię? – Mam na imię {name}.','Po polsku mówimy „jak”, ale po angielsku pytamy „co jest twoim imieniem?”.','What is your name? = Jak masz na imię?'),
+ P('qp6','_ old are you? – I am eight.',['How','What','Where'],'How','now','Ile masz lat? – Mam osiem lat.','Pytamy o wiek: … old are you?','How old are you? = Ile masz lat?'),
+ B('qb2','What is your name ?','are','now','Jak masz na imię?','Zacznij od „What”.','What is your name?'),
+ J('qj1','Where is Mum? – She is in the kitchen.',true,'','now','Gdzie jest mama? – Jest w kuchni.','Where pyta o miejsce, a in the kitchen to miejsce. Dobrze!'),
+ P('qp8','_ is she? – She is my sister.',['Who','What','Where'],'Who','now','Kim ona jest? – Jest moją siostrą.','Odpowiedź mówi, kim jest ta osoba.','Who is she? = Kim ona jest?'),
+ P('qp10','_ is Tom? – He is at school.',['Where','Who','How'],'Where','now','Gdzie jest Tom? – Jest w szkole.','at school to miejsce.','miejsce → Where.'),
+ MU('qu1','Which two answers tell us WHERE?',['In the garden.','At school.','My brother.','Very well.'],['In the garden.','At school.'],'now','Które dwie odpowiedzi mówią GDZIE?','Szukaj miejsc.','in the garden (w ogrodzie) · at school (w szkole) to miejsca.'),
+ B('qb3','How old are you ?','is','now','Ile masz lat?','Zacznij od „How old”.','How old are you?'),
+ P('qa1','Where is Mum? _',['She is in the kitchen.','She is a teacher.','She is happy.'],'She is in the kitchen.','now','Gdzie jest mama? – Jest w kuchni.','Where pyta o miejsce.','in the kitchen → miejsce.'),
+ P('qa2','Who is he? _',['He is my dad.','He is in the garden.','He is fine.'],'He is my dad.','now','Kim on jest? – To mój tata.','Who pyta o osobę.','my dad → osoba.'),
+ P('qa3','How are you? _',['I am fine, thanks.','I am at home.','I am Ola.'],'I am fine, thanks.','now','Jak się masz? – Dobrze, dzięki.','How are you? pyta, jak się czujesz.','I am fine = dobrze się czuję.'),
+ TW('qt2','_ is your best friend? My best friend is _.',[['Who','Where','How'],['Zosia','at home','fine']],['Who','Zosia'],'now','Kto jest twoim najlepszym przyjacielem? Moją najlepszą przyjaciółką jest Zosia.','Pytamy o osobę.','Who → Zosia.'),
+ J('qj2','Who is he? – He is in the garden.',false,'Where is he? – He is in the garden.','now','Kim on jest? – Jest w ogrodzie.','in the garden to miejsce, więc pytamy Where.'),
+ SP('qs1','_ is my pencil?',['Where','Wher','Were'],'Where','now','Gdzie jest mój ołówek?','Na początku Wh, na końcu e.','Where = gdzie.'),
+ SP('qs2','_ is that girl?',['Who','Hu','Whoo'],'Who','now','Kim jest ta dziewczynka?','Słychać „hu”, ale piszemy przez Wh.','Who = kto.'),
+ SP('qs3','_ is this?',['What','Wat','Whot'],'What','now','Co to jest?','Na początku Wh, w środku a.','What = co.'),
+ SP('qs4','_ are you?',['How','Hau','Haw'],'How','now','Jak się masz?','Trzy litery, na końcu w.','How = jak.'),
+ P('qa4','What is it? _',['It is a dog.','It is under the bed.','It is fine.'],'It is a dog.','now','Co to jest? – To jest pies.','What pyta o rzecz albo zwierzę.','a dog → co to jest.'),
+ P('qa5','How old is your brother? _',['He is ten.','He is in the park.','He is my brother.'],'He is ten.','now','Ile lat ma twój brat? – Ma dziesięć lat.','How old pyta o wiek.','He is ten = ma dziesięć lat.'),
+ B('qb6','Where is my cat ?','are','now','Gdzie jest mój kot?','Zacznij od „Where”.','Where is my cat?'),
+ B('qb5','How are you ?','is','now','Jak się masz?','Zacznij od „How”.','How are you?'),
+ J('qj3','How are you? – I am fine.',true,'','now','Jak się masz? – Dobrze.','Tak odpowiadamy na How are you?. Dobrze!'),
+ J('qj4','What is your name? – I am eight.',false,'How old are you? – I am eight.','now','Jak masz na imię? – Mam osiem lat.','I am eight to wiek, więc pytamy How old are you?'),
+ MU('qu2','Which two answers tell us WHO?',['My mum.','A farmer.','In the box.','Pizza.'],['My mum.','A farmer.'],'now','Które dwie odpowiedzi mówią KTO?','Szukaj osób.','my mum (moja mama) · a farmer (rolnik) to osoby.'),
+ MU('qu3','Which two are questions?',['Where is my bag?','My bag is red.','Who is that boy?','That boy is Tom.'],['Where is my bag?','Who is that boy?'],'now','Które dwa zdania to pytania?','Pytanie zaczyna się od słowa pytającego i ma znak zapytania.','Where is my bag? · Who is that boy?'),
+ LT('ql1','_ is your mum? – She is at work.','Where','now','Gdzie jest twoja mama? – Jest w pracy.','W-h-…','Where = W + h + e + r + e.'),
+ LT('ql2','_ is your mum? – She is a doctor.','Who','now','Kim jest twoja mama? – Jest lekarką.','Trzy literki.','Who = W + h + o.'),
+ LT('ql3','_ is in your bag? – A book.','What','now','Co jest w twojej torbie? – Książka.','Cztery literki.','What = W + h + a + t.'),
+ LT('ql4','_ are you? – I am happy.','How','now','Jak się masz? – Jestem szczęśliwy.','Trzy literki.','How = H + o + w.'),
+ P('qp7','_ do you live? – I live in Kraków.',['Where','Who','What'],'Where','usual','Gdzie mieszkasz? – Mieszkam w Krakowie.','Kraków to miejsce.','miejsce → Where.'),
+ P('qp9','_ do you like? – I like pizza.',['What','Who','Where'],'What','usual','Co lubisz? – Lubię pizzę.','Pizza to rzecz.','rzecz → What.'),
+ MT('qm3',[['Where do you live?','In Warsaw.'],['What do you like?','Ice cream.'],['How old are you?','Eight.'],['Who is your friend?','Kuba.']],'usual','Połącz pytanie z odpowiedzią.','Zacznij od pytania, którego jesteś pewny.','Where → In Warsaw · What → Ice cream · How old → Eight · Who → Kuba.'),
+ B('qb1','Where do you live ?','is','usual','Gdzie mieszkasz?','Zacznij od „Where”. Potem do you live.','Where do you live?'),
+ B('qb7','What do you like ?','is','usual','Co lubisz?','Zacznij od „What”. Potem do you like.','What do you like?'),
+ TW('qt1','_ do you live? I live _.',[['Where','Who','What'],['in Gdańsk','my sister','pizza']],['Where','in Gdańsk'],'usual','Gdzie mieszkasz? Mieszkam w Gdańsku.','Najpierw słowo pytające, potem miejsce.','Where → in Gdańsk.'),
+ TW('qt3','_ is in your bag? My _ is in my bag.',[['What','Who','How'],['book','mum','fine']],['What','book'],'now','Co jest w twojej torbie? Moja książka jest w torbie.','Pytamy o rzecz.','What → book.'),
+ TW('qt4','_ are you today? I am _.',[['How','Where','Who'],['happy','at school','Ola']],['How','happy'],'now','Jak się dziś masz? Jestem szczęśliwy.','How are you? pyta, jak się czujesz.','How → happy.'),
+ OR('qo1','Put the conversation in order.',['Hello!','What is your name?','My name is Ola.','How old are you?','I am eight.'],'now','Ułóż rozmowę po kolei.','Na początku się witamy. Najpierw imię, potem wiek.','Hello! → What is your name? → My name is Ola. → How old are you? → I am eight.'),
+ P('qp11','_ grows food on a farm? – A farmer.',['Who','What','Where'],'Who','usual','Kto uprawia jedzenie na farmie? – Rolnik.','Rolnik to osoba.','osoba → Who.'),
+ P('qp15','_ cooks food in a restaurant? – A chef.',['Who','Where','How'],'Who','usual','Kto gotuje jedzenie w restauracji? – Kucharz.','Kucharz to osoba.','osoba → Who.'),
+ P('qp12','_ does rice come from? – From India.',['Where','Who','How'],'Where','usual','Skąd pochodzi ryż? – Z Indii.','Indie to miejsce. Where … from? = skąd?','Where … from? = skąd?'),
+ P('qp13','_ do bees make? – Honey.',['What','Who','Where'],'What','usual','Co robią pszczoły? – Miód.','Miód to rzecz.','rzecz → What.'),
+ P('qp14','_ do we make pancakes? – With flour, eggs and milk.',['How','Who','Where'],'How','usual','Jak robimy naleśniki? – Z mąki, jajek i mleka.','Pytamy o sposób.','How = jak, w jaki sposób.'),
+ MT('qm4',[['Who grows food?','A farmer.'],['What do bees make?','Honey.'],['Where do potatoes grow?','In the ground.'],['How does milk get to the shop?','By truck.']],'usual','Połącz pytanie z odpowiedzią.','Przypomnij sobie lekcję o jedzeniu.','Who → a farmer · What → honey · Where → in the ground · How → by truck.')
 ]};
 const CARDS=[],CARD={};
 for(const l of Object.keys(BANK))for(const c of BANK[l]){c.l=+l;CARDS.push(c);CARD[c.id]=c;}
@@ -1676,7 +1731,8 @@ const LEVELS=[
  {n:6,title:'I play · she plays',sub:'co robię zwykle (Present Simple)',time:'usual'},
  {n:7,title:'played · went',sub:'co zrobiłem wczoraj (Past Simple)',time:'past'},
  {n:8,title:'will play',sub:'co zrobię jutro (Future Simple)',time:'future'},
- {n:9,badge:'0',title:'Where does food come from?',sub:'Unit 1 Review: skąd jest nasze jedzenie',time:'usual'}];
+ {n:9,badge:'0',title:'Where does food come from?',sub:'Unit 1 Review: skąd jest nasze jedzenie',time:'usual'},
+ {n:10,badge:'0',title:'Who? What? How? Where?',sub:'pytania: kto, co, jak, gdzie',time:'now'}];
 function lvLab(l){const L=LEVELS[l-1];return L&&L.badge!=null?L.badge:l;}
 const INTRO={
  1:{title:'am · is · are',lead:'To be znaczy „być”. Po polsku mamy jestem, jesteś, jest, jesteśmy, są… Po angielsku wystarczą trzy słowa.',
@@ -1705,7 +1761,10 @@ const INTRO={
     ex:['I will visit Grandma.','We will go swimming.']},
  9:{title:'Where does food come from?',lead:'Poćwiczymy Unit 1 ze szkoły: skąd jest jedzenie, jak daleko podróżuje i jak trafia na nasz talerz.',
     rows:[['rice, honey','comes from','jedna rzecz: dodaj -s'],['eggs, oranges','come from','kilka rzeczy: bez -s'],['near · far','quite far · very far','blisko · daleko'],['First · Then','Next · Finally','najpierw · potem · następnie · na koniec']],
-    trap:'Turkey z wielkiej litery to Turcja, a turkey z małej to indyk.',ex:['Rice comes from India.','Eggs come from a chicken.','First, the cucumbers grow on the farm.']}};
+    trap:'Turkey z wielkiej litery to Turcja, a turkey z małej to indyk.',ex:['Rice comes from India.','Eggs come from a chicken.','First, the cucumbers grow on the farm.']},
+ 10:{title:'Who? What? How? Where?',lead:'Uczymy się zadawać pytania. Słowo pytające stoi na samym początku, a na końcu jest znak zapytania.',
+    rows:[['Who?','Who is she?','kto? pytamy o osobę'],['What?','What is it?','co? pytamy o rzecz'],['How?','How are you?','jak? jak się czujesz'],['Where?','Where is Tom?','gdzie? pytamy o miejsce']],
+    trap:'How old are you? znaczy „Ile masz lat?”, a What is your name? znaczy „Jak masz na imię?”.',ex:['Who is your teacher?','Where do you live?','How old are you?']}};
 const TIME={past:{lab:'wczoraj',long:'Wczoraj (było)'},now:{lab:'teraz',long:'Teraz (jest)'},usual:{lab:'zwykle',long:'Zwykle (codziennie)'},future:{lab:'jutro',long:'Jutro (będzie)'}};
 const INSTR={match:'Połącz w pary.',who:'Kto pasuje do zdania?',when:'Kiedy to się dzieje?',pick:'Wybierz brakujące słowo.',judge:'To zdanie jest dobrze czy źle?',build:'Ułóż to zdanie po angielsku.',spell:'Które słowo jest napisane dobrze?',letters:'Ułóż słowo z literek.',multi:'Wybierz dwie odpowiedzi.',two:'Wybierz obie odpowiedzi.',order:'Ułóż po kolei.',think:'Co myślisz?'};
 const WHEN_H={be:'Tu nie ma „yesterday” ani „tomorrow”. Czas widać po czasowniku: was/were, am/is/are czy will be?',verb:'Popatrz na czasownik: ma końcówkę -ed albo nową formę? Ma -s? A może stoi przed nim will?'};
@@ -1715,7 +1774,7 @@ const PRAISE=['Super!','Brawo!','Świetnie!','Tak jest!','Ekstra!','Mistrz!'];
 function lvStats(l){const cs=CARDS.filter(c=>c.l===l);let m=0,seen=0,pts=0,n=0,c=0;
   for(const x of cs){const r=st.cards[x.id];if(r){seen++;if(r.b>=3)m++;pts+=(r.b-1)/4;n+=r.n||0;c+=r.c||0;}}
   return {total:cs.length,mastered:m,seen,prog:pts/cs.length,acc:n?c/n:null};}
-function isUnlocked(l){if(l===1||l===9||st.unlockAll)return true;
+function isUnlocked(l){if(l===1||l===9||l===10||st.unlockAll)return true;
   if(CARDS.some(c=>c.l===l&&st.cards[c.id]))return true;
   const p=lvStats(l-1);return p.mastered/p.total>=0.6;}
 function newItem(c,mode){return {c,mode,tries:0,state:'ask',wrong:[],opts:c.o?shuffle(c.o.slice()):null,placed:[],tiles:null,showPl:false};}
@@ -1834,7 +1893,7 @@ function renderHome(){
     hubTile('Kuźnia',trophyCount()+' z '+(ITEMS.length*MINS.length)+' przedmiotów',trophyEl('miecz','zelazo'),()=>go('forge'),canForgeAny()?'WYKUJ!':null),
     hubTile('Medale',Object.keys(st.medals).length+' z '+MEDALS.length,medalEl(MEDALS[0]),()=>go('medals')),
     hubTile('Kino',Object.keys(st.clips).length+' z '+CLIPS.length+' filmików',pix(CLAP,CLAP_P),()=>go('kino'))));
-  const parts=[['Poziom 0 · lekcje podstawowe',[9]],['Część 1 · to be (być)',[1,2,3,4,5]],['Część 2 · czasowniki',[6,7,8]]];
+  const parts=[['Poziom 0 · lekcje podstawowe',[9,10]],['Część 1 · to be (być)',[1,2,3,4,5]],['Część 2 · czasowniki',[6,7,8]]];
   for(const [t,lv] of parts){const sec=h('div',{class:'path'},h('h2',{class:'sec-h'},t));for(const n of lv)sec.append(levelRow(n));r.append(sec);}
 }
 function levelRow(n){
